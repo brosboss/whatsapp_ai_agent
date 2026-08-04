@@ -1,7 +1,7 @@
 app_name = "whatsapp_ai_agent"
-app_title = "Whatsapp Ai Agent"
-app_publisher = "!!"
-app_description = "!!"
+app_title = "WhatsApp AI Agent"
+app_publisher = "Cynktrontech"
+app_description = "Production WhatsApp AI Agent using Meta Cloud API, OpenRouter, and Frappe Desk realtime chat"
 app_email = "brossboss123@gmail.com"
 app_license = "mit"
 

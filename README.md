@@ -1,33 +1,44 @@
-### Whatsapp Ai Agent
+# WhatsApp AI Agent
 
-!!
+Frappe v15 custom app that replaces external workflow engines for WhatsApp Business messaging.
 
-### Installation
+## Features
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+- Meta WhatsApp Cloud API webhook (verify + receive)
+- Background RQ processing with OpenRouter AI replies
+- Human takeover mode with live Desk chat (`whatsapp-chat`)
+- Realtime updates via `frappe.publish_realtime`
 
-```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app whatsapp_ai_agent
+## Webhook URL
+
+```
+https://agentwhat.cynktrontech.com/api/method/whatsapp_ai_agent.api.webhook.handle_webhook
 ```
 
-### Contributing
+## Setup
 
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
+1. Install and migrate:
 
 ```bash
-cd apps/whatsapp_ai_agent
-pre-commit install
+cd /home/harry/frappe-bench-version-15
+bench --site agentwhat.cynktrontech.com install-app whatsapp_ai_agent
+bench --site agentwhat.cynktrontech.com migrate
+bench build --app whatsapp_ai_agent
+bench restart
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
+2. Open **WhatsApp Settings** and configure:
+   - Phone Number ID
+   - Meta Permanent Access Token
+   - Verify Token (same value as Meta webhook verify token)
+   - OpenRouter API Key
+   - AI Model / System Prompt
 
-- ruff
-- eslint
-- prettier
-- pyupgrade
+3. In Meta Developer Console → WhatsApp → Configuration:
+   - Callback URL: the webhook URL above
+   - Verify Token: same as Settings
+   - Subscribe to `messages`
 
-### License
+4. Ensure background workers are running (`bench worker` / production supervisor).
 
-mit
+5. Open Desk → **WhatsApp AI Agent** workspace → **WhatsApp Chat**.

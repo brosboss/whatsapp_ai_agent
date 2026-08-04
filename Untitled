@@ -1,0 +1,124 @@
+# TASK: Implement "Atelier Flow" Core Business Engine & Decoupled "WhatsApp AI Agent" in Frappe Framework (v15)
+
+I am building a two-tier microservice architecture on Frappe v15 for a luxury bespoke couture house (Atelier). I need you to generate the Python methods, DocType structures, and API hooks cleanly split across two distinct apps: `atelier_flow` (core business domain) and `whatsapp_ai_agent` (decoupled messaging/AI middleware).
+
+---
+
+## APP 1: `atelier_flow` (Core Business & Capacity Engine)
+
+### 1. Single DocType: `Atelier Production Settings`
+- **Fields:**
+  - `working_hours_per_day` (Float, default 8.0)
+  - `inter_item_allowance_mins` (Float, default 30.0 - setup/buffer time between items)
+  - `minimum_turnaround_days` (Int, default 5 - floor policy for earliest quote delivery)
+  - Working Days Checkboxes: `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun` (default mon-sat checked)
+
+### 2. DocType: `Couture Item` (or extension of standard Item)
+- **Fields:**
+  - `item_name` (Data)
+  - `category` (Select/Link)
+  - `base_price` (Currency)
+  - `estimated_labor_hours` (Float - pure hands-on crafting time)
+
+### 3. DocType: `Atelier Order`
+- **Fields:**
+  - `client_name` (Data), `phone_number` (Data)
+  - `order_status` (Select: "Draft", "Confirmed", "In Production", "Ready", "Dispatched")
+  - `total_labor_hours` (Float), `scheduled_start` (Datetime), `expected_delivery_date` (Date)
+- **Child Table (`Atelier Order Item`):** `item` (Link to Couture Item), `qty` (Int), `labor_hours` (Float)
+
+### 4. Python Service Module: `atelier_flow/services/capacity.py`
+Implement `calculate_earliest_delivery_date(items_list)`:
+- **Formula:**
+  $$\text{Total Required Hours} = \sum (\text{Item Labor Hours}) + \left(\text{Total Item Qty} \times \frac{\text{inter\_item\_allowance\_mins}}{60}\right)$$
+- Query all active/incomplete `Atelier Order` records to sum existing pending labor hours in the pipeline.
+- Map combined hours (pending + new job) across active working days defined in `Atelier Production Settings`, respecting `working_hours_per_day`.
+- Enforce the `minimum_turnaround_days` floor (if calculated days < floor, return floor).
+- Return Dict:
+  ```python
+  {
+      "total_hours": float,
+      "working_days_needed": int,
+      "earliest_delivery_date": str,  # YYYY-MM-DD
+      "formatted_quote": str,
+  }
+APP 2: whatsapp_ai_agent (Decoupled Middleware)
+Location: /home/harry/frappe-bench-version-15/apps/whatsapp_ai_agent
+
+1. DocType: WhatsApp Session
+Fields:
+
+phone_number (Data, Unique)
+
+mode (Select: "AI Mode", "Human Mode")
+
+last_interaction (Datetime)
+
+conversation_summary (Small Text)
+
+2. DocType: WhatsApp Escalation Log
+Fields:
+
+phone_number (Data)
+
+reason (Select: "Custom Request Outside Catalog", "Bargaining/Price Negotiation", "Low Confidence", "Explicit Human Request")
+
+trigger_message (Text)
+
+context_summary (Text - 2-sentence summary of the conversation)
+
+status (Select: "Open", "Resolved")
+
+3. DocType: AI Tone Example (Few-Shot Style Learning)
+Fields:
+
+category (Select: "Pricing Inquiry", "Fitting Scheduling", "Delivery Timeline", "Custom Request", "Greeting/Closing")
+
+sample_user_input (Text)
+
+sample_my_response (Text - actual historical response written by the business owner)
+
+is_active (Check, default 1)
+
+4. Single DocType: AI Brand Personality Rules
+Fields:
+
+core_tone_description (Text - e.g., "Warm, ultra-polite, luxury concierge style, concise WhatsApp phrasing")
+
+banned_phrases (Text - terms or AI tropes never to use, e.g., "Delve", "As an AI", "Hey buddy")
+
+signature_closings (Text - e.g., "Looking forward to creating this piece for you.")
+
+5. Webhook & AI Controller: whatsapp_ai_agent/api/webhook.py
+Check WhatsApp Session mode for incoming phone_number.
+
+If Human Mode: Do NOT invoke LLM. Log message and exit.
+
+If AI Mode:
+
+Fetch system prompt parameters from AI Brand Personality Rules.
+
+Dynamically pull top 3 active AI Tone Example records matching the query category to inject as Few-Shot prompt examples.
+
+Evaluate query intent using guardrails.
+
+If catalog/pricing/delivery query:
+
+Check if frappe.is_module_installed("atelier_flow"):
+
+Dynamically invoke frappe.get_attr("atelier_flow.services.capacity.calculate_earliest_delivery_date") to get exact dates/pricing without hardcoding rules.
+
+Escalation Rules: If request is unknown/custom, involves bargaining, drops below confidence threshold (< 80%), or requests a human:
+
+Update WhatsApp Session.mode = "Human Mode".
+
+Create WhatsApp Escalation Log with a 2-sentence summary.
+
+Send immediate priority notification alert to business owner via WhatsApp/Webhook.
+
+REQUIREMENTS
+Strict Decoupling: whatsapp_ai_agent must never hardcode import atelier_flow directly; always use dynamic frappe.is_module_installed() checks and frappe.get_attr().
+
+Clean, modular Python code following Frappe v15 standards.
+
+Provide DocType JSON definitions or Python setup scripts for all DocTypes listed.

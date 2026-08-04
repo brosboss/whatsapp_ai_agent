@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-08-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_meta",
+  "phone_number_id",
+  "column_break_meta",
+  "access_token",
+  "verify_token",
+  "owner_notify_phone",
+  "section_ai",
+  "openrouter_api_key",
+  "ai_model",
+  "system_prompt"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_meta",
+   "fieldtype": "Section Break",
+   "label": "Meta WhatsApp"
+  },
+  {
+   "fieldname": "phone_number_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Phone Number ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "access_token",
+   "fieldtype": "Password",
+   "label": "Access Token",
+   "reqd": 1
+  },
+  {
+   "description": "Must match the Verify Token configured in the Meta Developer Console webhook.",
+   "fieldname": "verify_token",
+   "fieldtype": "Data",
+   "label": "Verify Token",
+   "reqd": 1
+  },
+  {
+   "description": "Business owner phone (digits with country code) for escalation WhatsApp alerts.",
+   "fieldname": "owner_notify_phone",
+   "fieldtype": "Data",
+   "label": "Owner Notify Phone"
+  },
+  {
+   "fieldname": "section_ai",
+   "fieldtype": "Section Break",
+   "label": "AI / OpenRouter"
+  },
+  {
+   "fieldname": "openrouter_api_key",
+   "fieldtype": "Password",
+   "label": "OpenRouter API Key",
+   "reqd": 1
+  },
+  {
+   "default": "openai/gpt-4o-mini",
+   "fieldname": "ai_model",
+   "fieldtype": "Data",
+   "label": "AI Model"
+  },
+  {
+   "default": "You are a helpful customer support AI assistant.",
+   "description": "Fallback system prompt when AI Brand Personality Rules are empty.",
+   "fieldname": "system_prompt",
+   "fieldtype": "Small Text",
+   "label": "System Prompt"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-08-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "WhatsApp AI Agent",
+ "name": "WhatsApp Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
